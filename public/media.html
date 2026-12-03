@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photos and videos | LEAP Movement for All</title>
+  <meta name="description" content="Photos and videos from LEAP Movement for All trainings and outreaches.">
+  <meta name="theme-color" content="#345292">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script type="module" src="assets/js/layout.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="page-hero"><div class="wrap">
+      <h1>Photos and videos</h1>
+      <p>Moments from our trainings, outreaches and testimonies. Watch, download and share.</p>
+    </div></section>
+    <section class="block"><div class="wrap">
+      <div class="filters" role="group" aria-label="Filter by arm">
+        <button aria-pressed="true" data-f="all">All</button>
+        <button aria-pressed="false" data-f="youth">Youth Arm</button>
+        <button aria-pressed="false" data-f="women">Women's Wing</button>
+        <button aria-pressed="false" data-f="training">Training Arm</button>
+      </div>
+      <div class="media-grid" id="gallery"><p class="muted">Loading…</p></div>
+    </div></section>
+  </main>
+  <script type="module">
+    import { listPublished } from "./assets/js/data.js";
+    import { renderMediaItem } from "./assets/js/media.js";
+    const all = await listPublished("media");
+    const g = document.getElementById("gallery");
+    const show = (f) => {
+      const items = f === "all" ? all : all.filter((m) => m.arm === f);
+      g.innerHTML = items.length ? items.map(renderMediaItem).join("") : '<p class="muted">Nothing here yet.</p>';
+    };
+    document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      show(b.dataset.f);
+    }));
+    show("all");
+  </script>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

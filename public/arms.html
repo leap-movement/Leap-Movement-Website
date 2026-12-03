@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our arms | LEAP Movement for All</title>
+  <meta name="description" content="The Youth Arm, Women's Wing and Training Arm of LEAP Movement for All.">
+  <meta name="theme-color" content="#345292">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script type="module" src="assets/js/layout.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="page-hero"><div class="wrap">
+      <h1>Our arms</h1>
+      <p>Each arm carries the vision to a part of the nation, working together in one network.</p>
+    </div></section>
+
+    <section class="block" id="youth"><div class="wrap">
+      <p class="eyebrow">Ages 14 to 45</p>
+      <h2>The National Youth Arm</h2>
+      <div class="grid two">
+        <div>
+          <p class="statement"><strong>"Give the life of every youth a meaning for living."</strong></p>
+          <p>The Youth Arm offers life-transforming training that equips young men and women to face life's challenges with the right knowledge, and to overcome what holds them back from success in their fields.</p>
+          <p>It is open to everyone aged 14 to 45 and runs at national, provincial, district and zonal levels. Young people are the largest part of our population, with close to a million in Freetown alone.</p>
+          <a class="btn yellow" href="join.html?arm=youth">Join the Youth Arm</a>
+        </div>
+        <div class="media-grid" data-arm="youth"></div>
+      </div>
+    </div></section>
+
+    <section class="block soft" id="women"><div class="wrap">
+      <p class="eyebrow">Women</p>
+      <h2>The National Women's Wing</h2>
+      <div class="grid two">
+        <div>
+          <p>The Women's Wing creates an environment where women discover their God-ordained purpose for living. It is about transforming mindsets, challenging stereotypes, reprogramming limiting beliefs and helping women embrace who they were meant to be in society.</p>
+          <p>Women are more than half of our population. When women take their place, families, communities and the economy grow.</p>
+          <a class="btn yellow" href="join.html?arm=women">Join the Women's Wing</a>
+        </div>
+        <div class="media-grid" data-arm="women"></div>
+      </div>
+    </div></section>
+
+    <section class="block" id="training"><div class="wrap">
+      <p class="eyebrow">Trainings and presentations</p>
+      <h2>The Training Arm</h2>
+      <div class="grid two">
+        <div>
+          <p>The Training Arm organises all training sessions and public presentations, and designs, teaches and delivers every LEAP module, on the ground and online.</p>
+          <p>Every new member goes through training first. Trainings happen in person in communities, or online through our modules.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <a class="btn" href="training.html">Start an online module</a>
+            <a class="btn ghost" href="join.html?arm=training">Register for training</a>
+          </div>
+        </div>
+        <div class="media-grid" data-arm="training"></div>
+      </div>
+    </div></section>
+  </main>
+  <script type="module">
+    import { listPublished } from "./assets/js/data.js";
+    import { renderMediaItem } from "./assets/js/media.js";
+    const all = await listPublished("media");
+    document.querySelectorAll("[data-arm]").forEach((el) => {
+      const items = all.filter((m) => m.arm === el.dataset.arm).slice(0, 2);
+      el.innerHTML = items.length ? items.map(renderMediaItem).join("") : "";
+    });
+  </script>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

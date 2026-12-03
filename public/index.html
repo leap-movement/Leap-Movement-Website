@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LEAP Movement for All: Giving your life and mine a meaning</title>
+  <meta name="description" content="LEAP Movement for All empowers Sierra Leoneans to discover their purpose through training in health, career and personal development.">
+  <meta name="theme-color" content="#345292">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta property="og:title" content="LEAP Movement for All">
+  <meta property="og:description" content="Giving your life and mine a meaning. Training in health, career and personal development across Sierra Leone.">
+  <meta property="og:image" content="assets/img/icon-512.png">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script type="module" src="assets/js/layout.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <span class="motto">Giving your life and mine a meaning</span>
+          <h1>Discover your purpose. <em>Build a meaningful life.</em></h1>
+          <p class="lead">LEAP Movement for All equips Sierra Leoneans at every level with relevant, necessary and adequate knowledge for health, career and personal development, so every person can bring out their gifts and serve their community.</p>
+          <div class="actions">
+            <a class="btn yellow" href="join.html">Join LEAP Movement for All</a>
+            <a class="btn ghost" href="invite.html">Invite us to your institution</a>
+          </div>
+        </div>
+        <div class="logo-big"><img src="assets/img/logo-sm.webp" alt="LEAP Movement for All logo" width="240" height="264"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <p class="eyebrow">What we do</p>
+        <h2>Training that changes how people live</h2>
+        <p class="intro">We go to schools, churches, workplaces and communities with practical training that helps people see a future, plan for it and take responsibility for it.</p>
+        <div class="grid three mt">
+          <div class="card"><div class="icon" aria-hidden="true">💚</div><h3>Health</h3><p>Sessions that help individuals and families take care of their bodies and minds and make healthy choices.</p></div>
+          <div class="card"><div class="icon" aria-hidden="true">🎯</div><h3>Career</h3><p>Guidance to discover your gifts, build skills and pursue work and enterprise that fits who you are.</p></div>
+          <div class="card"><div class="icon" aria-hidden="true">🌱</div><h3>Personal development</h3><p>Training on vision, purpose and responsibility, so people move from just surviving to living with meaning.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block soft">
+      <div class="wrap grid two">
+        <div class="statement">
+          <h3>Our vision</h3>
+          <p>To see all Sierra Leoneans discover their God-ordained purpose for living, which enables them to willingly take individual responsibility that makes economic and individual independence a reality, giving meaning to life for all, at home and abroad.</p>
+        </div>
+        <div class="statement">
+          <h3>Our mission</h3>
+          <p>To create the environment that empowers every Sierra Leonean, at every level and in every area of life, with relevant, necessary and adequate knowledge, so each person can bring out their gifts and work together for the good of the nation and generations to come.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <p class="eyebrow">Our arms</p>
+        <h2>Reaching every part of the nation</h2>
+        <div class="grid three mt">
+          <div class="card highlight"><div class="icon" aria-hidden="true">⚡</div><h3>Youth Arm</h3><p>Giving the life of every young person, ages 14 to 45, a meaning for living through life-transforming training.</p><a class="more" style="color:var(--yellow)" href="arms.html#youth">Learn more →</a></div>
+          <div class="card highlight"><div class="icon" aria-hidden="true">🌸</div><h3>Women's Wing</h3><p>Helping women discover their purpose, challenge limiting beliefs and take their place in society.</p><a class="more" style="color:var(--yellow)" href="arms.html#women">Learn more →</a></div>
+          <div class="card highlight"><div class="icon" aria-hidden="true">📘</div><h3>Training Arm</h3><p>Designing and delivering every LEAP module, in person and online.</p><a class="more" style="color:var(--yellow)" href="arms.html#training">Learn more →</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block soft">
+      <div class="wrap">
+        <p class="eyebrow">Latest</p>
+        <h2>Photos and videos</h2>
+        <div class="media-grid mt" id="home-media"></div>
+        <p class="mt"><a class="btn ghost" href="media.html">See all photos and videos</a></p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <p class="eyebrow">News</p>
+        <h2>From the Movement</h2>
+        <div class="grid two mt" id="home-news"></div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap">
+        <div>
+          <h2>Bring LEAP Movement to your institution</h2>
+          <p>Schools, faith communities, workplaces and community groups: we'll come to you.</p>
+        </div>
+        <a class="btn" href="invite.html">Invite LEAP Movement</a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script type="module">
+    import { listPublished, fmtDate } from "./assets/js/data.js";
+    import { renderMediaItem } from "./assets/js/media.js";
+    import { esc } from "./assets/js/layout.js";
+    const media = (await listPublished("media")).slice(0, 3);
+    document.getElementById("home-media").innerHTML = media.map(renderMediaItem).join("");
+    const news = (await listPublished("news")).slice(0, 4);
+    document.getElementById("home-news").innerHTML = news.length
+      ? news.map((n) => `<article class="card"><span class="muted" style="font-size:.85rem">${esc(fmtDate(n.createdAt))}</span><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p></article>`).join("")
+      : '<p class="muted">News will appear here.</p>';
+  </script>
+</body>
+</html>

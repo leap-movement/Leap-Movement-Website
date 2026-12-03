@@ -1,0 +1,141 @@
+# LEAP Movement for All: website handover guide
+
+For the LEAP Information Technology Arm.
+
+This website belongs to LEAP Movement for All. It runs entirely on LEAP's own accounts:
+- **Firebase** (Google) for hosting and the database
+- **YouTube** for videos
+- **GitHub** for the code
+- **The domain** you buy yourselves
+
+There is no server to maintain and no monthly bill at this size. The only regular cost is the domain renewal, about US$15 a year.
+
+---
+
+## 1. What the site does
+
+| Page | What it's for |
+|---|---|
+| Home, About, Our Arms | Vision, mission, the Youth Arm, Women's Wing and Training Arm |
+| Media | Photos and videos (videos play from LEAP's YouTube channel) |
+| Training | Modules people read slide by slide, out loud, then answer questions |
+| Join | "Join LEAP Movement for All" form. Sign-ups are saved for the team. |
+| Invite Us | "Invite LEAP Movement to your institution" form |
+| Privacy | How personal details are handled |
+| Admin (`/admin`) | For the team only: see sign-ups, invitations and training results, download them as spreadsheets, and add photos, videos, news and modules |
+
+The site installs on phones like an app ("Add to Home screen"). Once someone has visited, it keeps working on a weak connection.
+
+**Keep this site non-political.** It is the education and consultancy arm. It must not mention the party, elections or link to any party website, and sign-ups collected here must not be passed on to any other organisation (the Privacy page promises this).
+
+---
+
+## 2. One-time setup
+
+### a. Create the Firebase project
+1. Go to https://console.firebase.google.com and sign in with **leapmovementforall@gmail.com**.
+2. **Add project**, name it `leap-movement-for-all`. Google Analytics is not needed.
+3. **Build → Firestore Database → Create database.** Choose **production mode** and a location (europe-west is closest to Sierra Leone).
+4. **Build → Authentication → Get started → Google → Enable.**
+5. **Project settings (gear icon) → Your apps → Web (`</>`)**. Register the app and copy the `firebaseConfig` block.
+6. Paste it into `public/assets/js/firebase-config.js`, replacing `null`.
+
+### b. Publish the site
+You need Node.js installed (https://nodejs.org). Then, in this folder:
+
+```bash
+npm install -g firebase-tools
+firebase login                      # sign in as leapmovementforall@gmail.com
+firebase use --add                  # pick leap-movement-for-all
+firebase deploy                     # uploads the website AND the security rules
+```
+
+The site is now live at `https://leap-movement-for-all.web.app`.
+
+### c. Connect your domain
+Firebase console → **Hosting → Add custom domain**. Enter the domain, then add the DNS records it shows at the company you bought the domain from. HTTPS is set up automatically, usually within a few hours.
+
+Also add the domain under **Authentication → Settings → Authorized domains** so admin sign-in works there.
+
+### d. Make the first admin
+1. Open `https://<your-site>/admin` and sign in with Google. The page will say "Not an admin yet" and show a **user ID**.
+2. In the Firebase console: **Firestore → Start collection** `admins` → **Document ID** = that user ID → add any field (e.g. `name` = the person's name) → Save.
+3. Refresh the admin page. You're in.
+
+Repeat step 2 for each team member who needs admin access. To remove someone, delete their document in `admins`.
+
+---
+
+## 3. Everyday use (admin page)
+
+- **Sign-ups / Invitations / Training results:** search, and use **Download spreadsheet (CSV)** to open in Excel or Google Sheets. Follow up from there by phone, SMS or WhatsApp.
+- **Photos & videos**
+  - **Videos:** upload to LEAP's YouTube channel first, then add the YouTube link here. To let people download the original file, also put it in Google Drive (shared as "Anyone with the link") and paste that link in "Download link".
+  - **Photos:** paste a direct link to the image. Choose the arm so it shows on that arm's section.
+- **News:** title and text. Newest shows first.
+- **Modules**
+  - **Slides:** leave a blank line between slides. Start a line with `#` for the slide's heading. For an audio version (e.g. recorded in Krio, Temne or Mende), add a line `audio: <link to the mp3>`.
+  - **Questions:** start with `Q:`, list answers with `-`, and mark the correct answer with `*`. Leave a blank line between questions.
+  - Untick **Show on the website** to keep something hidden while you work on it.
+
+Example module text:
+
+```
+# Why purpose matters
+Every person was created with a purpose.
+audio: https://example.com/slide1-krio.mp3
+
+# Your next step
+Write down one gift you have.
+```
+
+```
+Q: What happens when people have no vision?
+* They perish
+- They get rich quickly
+- Nothing changes
+```
+
+### How "read aloud" works
+On phones with Chrome (most Android phones), the microphone listens while the learner reads, and each word lights up as it is spoken. **Next** unlocks once about 80% of the words have been read. Nothing is recorded or stored. Where read-aloud isn't available (some iPhones and older browsers), the words light up at reading pace instead. **Listen** reads the slide out loud, or plays the slide's own audio recording if one is set.
+
+---
+
+## 4. Changing text and contact details
+
+- **Phone numbers, email, address, WhatsApp, social media links:** `public/assets/js/site-info.js`
+- **Colours:** the top of `public/assets/css/site.css`
+- **Page text:** the `.html` files in `public/`
+
+After any change, run `firebase deploy` again. If you changed files, also raise `VERSION` in `public/sw.js` (e.g. `leap-v2`) so phones fetch the new version.
+
+---
+
+## 5. Costs and limits
+
+The Firebase free ("Spark") plan includes, per day: 50,000 database reads, 20,000 writes, and 10 GB a month of hosting transfer. That is far more than this site needs. Videos are on YouTube, so they cost nothing.
+
+If you ever need file uploads stored in Firebase itself, you'd have to switch to the "Blaze" plan, which requires a card. If you do, set a **budget alert** (Google Cloud console → Billing → Budgets) at e.g. US$5.
+
+---
+
+## 6. Not built yet (later phases)
+
+- **Paid lectures:** Stripe doesn't operate in Sierra Leone. Use Orange Money / Africell Money through a local payment provider, to be chosen.
+- **Automatic SMS/WhatsApp follow-up** to people trained at events. For now, use the CSV download and send from your phones or a bulk-SMS service.
+- **App Store / Play Store versions:** the site already installs on phones from the browser.
+
+---
+
+## 7. Files
+
+```
+firebase.json          hosting settings
+firestore.rules        who may read/write what (public can only SEND forms, never read them)
+public/                the website itself
+  *.html               pages
+  assets/css/site.css  styles
+  assets/js/           page code; firebase-config.js and site-info.js are the ones you edit
+  sw.js                offline support
+  manifest.webmanifest phone "app" settings
+```

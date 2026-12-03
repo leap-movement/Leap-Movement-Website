@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invite LEAP Movement | LEAP Movement for All</title>
+  <meta name="description" content="Invite LEAP Movement for All to your school, faith community, workplace or group.">
+  <meta name="theme-color" content="#345292">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script type="module" src="assets/js/layout.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="page-hero"><div class="wrap">
+      <h1>Invite LEAP Movement to your institution</h1>
+      <p>We bring training in health, career and personal development to schools, colleges, faith communities, workplaces and community groups. Tell us about your group and we'll reach out.</p>
+    </div></section>
+    <section class="block soft"><div class="wrap">
+      <form class="form-card" id="invite-form" novalidate>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+        <h2 style="font-size:1.4rem">Your institution</h2>
+        <div class="field"><label for="institution">Name of institution or group *</label><input id="institution" name="institution" type="text" required></div>
+        <div class="row2">
+          <div class="field"><label for="institutionType">Type *</label>
+            <select id="institutionType" name="institutionType" required><option value="">Choose…</option><option>Secondary school</option><option>University / college</option><option>Faith community</option><option>Workplace / company</option><option>Community group</option><option>NGO</option><option>Other</option></select></div>
+          <div class="field"><label for="district">District *</label><select id="district" name="district" data-districts required></select></div>
+        </div>
+        <div class="field"><label for="location">Address / location</label><input id="location" name="location" type="text"></div>
+
+        <h2 style="font-size:1.4rem" class="mt">Contact person</h2>
+        <div class="row2">
+          <div class="field"><label for="contactName">Full name *</label><input id="contactName" name="contactName" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="contactRole">Role</label><input id="contactRole" name="contactRole" type="text" placeholder="e.g. Principal, Pastor, HR manager"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="phone">Phone / WhatsApp *</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+232 …" required></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+        </div>
+
+        <h2 style="font-size:1.4rem" class="mt">What you'd like</h2>
+        <fieldset class="field" data-multi="topics">
+          <legend>Topics *</legend>
+          <div class="choices">
+            <label><input type="checkbox" name="topics" value="health"> Health</label>
+            <label><input type="checkbox" name="topics" value="career"> Career</label>
+            <label><input type="checkbox" name="topics" value="personal-development"> Personal development / purpose</label>
+            <label><input type="checkbox" name="topics" value="other"> Other</label>
+          </div>
+        </fieldset>
+        <div class="row2">
+          <div class="field"><label for="preferredDate">Preferred date</label><input id="preferredDate" name="preferredDate" type="date"></div>
+          <div class="field"><label for="audienceSize">Expected number of people</label><input id="audienceSize" name="audienceSize" type="number" min="1" inputmode="numeric"></div>
+        </div>
+        <div class="field"><label for="audience">Who is the audience?</label>
+          <select id="audience" name="audience"><option value="">Choose…</option><option>Students / young people</option><option>Women</option><option>Men</option><option>Staff / workers</option><option>Mixed adults</option><option>Leaders</option></select></div>
+        <div class="field"><label for="message">Anything else we should know?</label><textarea id="message" name="message"></textarea></div>
+        <div class="field"><label class="check"><input type="checkbox" name="consent"> I agree that LEAP Movement for All may keep these details and contact me about this invitation. <a href="privacy.html">Privacy</a> *</label></div>
+        <button class="btn" type="submit">Send invitation</button>
+      </form>
+    </div></section>
+  </main>
+  <script type="module">
+    import { wireForm, phoneOk } from "./assets/js/forms.js";
+    wireForm(document.getElementById("invite-form"), "invites", {
+      validate(d) {
+        if (!d.institution) return "Please enter the name of your institution or group.";
+        if (!d.institutionType) return "Please choose the type of institution.";
+        if (!d.district) return "Please choose your district.";
+        if (!d.contactName) return "Please enter the contact person's name.";
+        if (!phoneOk(d.phone)) return "Please enter a phone or WhatsApp number we can reach you on.";
+        if (!d.topics.length) return "Please choose at least one topic.";
+        if (!d.consent) return "Please tick the box to agree that we can contact you.";
+        return "";
+      },
+      success: "Thank you for inviting LEAP Movement! We'll contact you soon to plan the session."
+    });
+  </script>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>
