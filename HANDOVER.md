@@ -72,6 +72,7 @@ Repeat step 2 for each team member who needs admin access. To remove someone, de
 - **Photos & videos**
   - **Videos:** upload to LEAP's YouTube channel first, then add the YouTube link here. To let people download the original file, also put it in Google Drive (shared as "Anyone with the link") and paste that link in "Download link".
   - **Photos:** paste a direct link to the image. Choose the arm so it shows on that arm's section.
+- **Photo albums (built in):** the "Innovation for Salvation" albums on the Media page are part of the website itself, not the admin page. Their photos are in `public/assets/img/gallery/<album>/` (`01.jpg` full size, `01-t.jpg` small version) and the list is in `public/assets/js/gallery.js`. To add an album, resize the photos (about 1600 pixels wide), put them in a new folder, add an entry to `gallery.js`, and publish with `firebase deploy`.
 - **News:** title and text. Newest shows first.
 - **Modules**
   - **Slides:** leave a blank line between slides. Start a line with `#` for the slide's heading. For an audio version (e.g. recorded in Krio, Temne or Mende), add a line `audio: <link to the mp3>`.

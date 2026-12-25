@@ -1,12 +1,5 @@
 // Sample content shown in PREVIEW MODE only, until LEAP adds its own through the admin page.
-export const SAMPLE_MEDIA = [
-  { id: "s1", type: "placeholder", title: "Youth Arm training session", arm: "youth", caption: "Photo from a Youth Arm session goes here.", published: true, order: 1 },
-  { id: "s2", type: "placeholder", title: "Women's Wing gathering", arm: "women", caption: "Photo from a Women's Wing event goes here.", published: true, order: 2 },
-  { id: "s3", type: "placeholder", title: "Public engagement: career and personal development", arm: "training", caption: "Short video from a public engagement goes here.", published: true, order: 3 },
-  { id: "s4", type: "placeholder", title: "School outreach", arm: "training", caption: "Photo from a school or institution visit goes here.", published: true, order: 4 },
-  { id: "s5", type: "placeholder", title: "Health awareness session", arm: "youth", caption: "Photo or short from a health session goes here.", published: true, order: 5 },
-  { id: "s6", type: "placeholder", title: "Testimony", arm: "women", caption: "A participant's testimony video goes here.", published: true, order: 6 }
-];
+export const SAMPLE_MEDIA = []; // the real photos are built in (gallery.js); placeholders no longer needed
 
 export const SAMPLE_NEWS = [
   { id: "n1", title: "Welcome to the LEAP Movement for All website", body: "This is where LEAP Movement for All will share news of trainings, outreaches and events. (Sample post: replace it from the admin page.)", published: true, createdAt: Date.parse("2026-12-01") }

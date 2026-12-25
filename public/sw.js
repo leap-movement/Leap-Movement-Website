@@ -1,10 +1,10 @@
 // Offline support: pages and assets are cached so the site opens on weak connections.
 // Bump VERSION whenever files change so phones pick up the new version.
-const VERSION = "leap-v1";
+const VERSION = "leap-v2";
 const CORE = [
   "./", "index.html", "about.html", "arms.html", "training.html", "media.html", "join.html", "invite.html", "privacy.html",
   "assets/css/site.css", "assets/js/layout.js", "assets/js/data.js", "assets/js/samples.js", "assets/js/site-info.js",
-  "assets/js/firebase-config.js", "assets/js/media.js", "assets/js/forms.js", "assets/js/player.js",
+  "assets/js/firebase-config.js", "assets/js/media.js", "assets/js/forms.js", "assets/js/player.js", "assets/js/gallery.js", "assets/js/albums.js",
   "assets/img/logo-sm.webp", "manifest.webmanifest", "favicon.png"
 ];
 self.addEventListener("install", (e) => {

@@ -21,20 +21,33 @@
       <p>Moments from our trainings, outreaches and testimonies. Watch, download and share.</p>
     </div></section>
     <section class="block"><div class="wrap">
+      <p class="eyebrow" id="prog-name"></p>
+      <h2>Our sessions</h2>
+      <p class="programme-intro muted" id="prog-summary"></p>
+      <div class="media-grid mt" id="albums"></div>
+    </div></section>
+    <section class="block soft" id="more" hidden><div class="wrap">
+      <h2>More photos and videos</h2>
       <div class="filters" role="group" aria-label="Filter by arm">
         <button aria-pressed="true" data-f="all">All</button>
         <button aria-pressed="false" data-f="youth">Youth Arm</button>
         <button aria-pressed="false" data-f="women">Women's Wing</button>
         <button aria-pressed="false" data-f="training">Training Arm</button>
       </div>
-      <div class="media-grid" id="gallery"><p class="muted">Loading…</p></div>
+      <div class="media-grid" id="gallery"></div>
     </div></section>
   </main>
   <script type="module">
     import { listPublished } from "./assets/js/data.js";
     import { renderMediaItem } from "./assets/js/media.js";
+    import { ALBUMS, renderAlbumCard } from "./assets/js/albums.js";
+    import { PROGRAMME } from "./assets/js/gallery.js";
+    document.getElementById("prog-name").textContent = PROGRAMME.name;
+    document.getElementById("prog-summary").textContent = PROGRAMME.summary;
+    document.getElementById("albums").innerHTML = ALBUMS.map(renderAlbumCard).join("");
     const all = await listPublished("media");
     const g = document.getElementById("gallery");
+    if (all.length) document.getElementById("more").hidden = false;
     const show = (f) => {
       const items = f === "all" ? all : all.filter((m) => m.arm === f);
       g.innerHTML = items.length ? items.map(renderMediaItem).join("") : '<p class="muted">Nothing here yet.</p>';

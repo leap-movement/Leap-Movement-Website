@@ -67,10 +67,13 @@
   <script type="module">
     import { listPublished } from "./assets/js/data.js";
     import { renderMediaItem } from "./assets/js/media.js";
+    import { ALBUMS, renderAlbumCard } from "./assets/js/albums.js";
     const all = await listPublished("media");
     document.querySelectorAll("[data-arm]").forEach((el) => {
       const items = all.filter((m) => m.arm === el.dataset.arm).slice(0, 2);
-      el.innerHTML = items.length ? items.map(renderMediaItem).join("") : "";
+      let html = items.map(renderMediaItem).join("");
+      if (el.dataset.arm === "training" && items.length < 2) html += ALBUMS.slice(0, 2 - items.length).map(renderAlbumCard).join("");
+      el.innerHTML = html;
     });
   </script>
 
