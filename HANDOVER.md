@@ -32,6 +32,9 @@ The site installs on phones like an app ("Add to Home screen"). Once someone has
 
 ## 2. One-time setup
 
+> **Status (26 Dec 2026):** steps a and b are done. Project ID `leapmovementforall-20994`, database in europe-west1 (Belgium), Google sign-in on, site live at **https://leapmovementforall.web.app** (hosting site `leapmovementforall`). Deploy with `firebase deploy` from this folder.
+
+
 ### a. Create the Firebase project
 1. Go to https://console.firebase.google.com and sign in with **leapmovementforall@gmail.com**.
 2. **Add project**, name it `leap-movement-for-all`. Google Analytics is not needed.
