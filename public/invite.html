@@ -66,6 +66,8 @@
   </main>
   <script type="module">
     import { wireForm, phoneOk } from "./assets/js/forms.js";
+    const wanted = new URLSearchParams(location.search).get("module");
+    if (wanted) document.getElementById("message").value = `We would like the training module: ${wanted.slice(0, 200)}`;
     wireForm(document.getElementById("invite-form"), "invites", {
       validate(d) {
         if (!d.institution) return "Please enter the name of your institution or group.";

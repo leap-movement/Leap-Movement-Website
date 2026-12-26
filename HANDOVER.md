@@ -143,3 +143,8 @@ public/                the website itself
   sw.js                offline support
   manifest.webmanifest phone "app" settings
 ```
+
+## Videos and training modules
+
+- **Videos:** upload them to LEAP's YouTube channel as **Public** or **Unlisted** (both can be shown on the website; Unlisted ones don't appear in YouTube search). Keep **Allow embedding** switched on (YouTube Studio → the video → Details → Show more → License). Then on the admin page: **Photos & videos → + Add new → Type: YouTube video**, paste the video's link, add a title, choose the arm, and Save. It appears on the Media page, and on the Home and Arms pages.
+- **Training modules:** the website shows only a description of each module, never its slides. Admin page → **Modules → + Add new**: title, level, length, who it's for, a short description and the topics it covers (one per line). Tick **Show on the website** when it's ready. Each module has an "Invite us to teach this" button that opens the Invite form with the module's name filled in.

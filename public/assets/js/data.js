@@ -27,7 +27,7 @@ const local = {
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const ts = (d) => (d && d.toMillis ? d.toMillis() : d || 0);
 
-/** Public submission (join, invite, trainingResults). Visitors can create but never read these. */
+/** Public submission (join, invite). Visitors can create but never read these. */
 export async function submit(collectionName, data) {
   const clean = { ...data, source: location.pathname };
   if (!LIVE) {

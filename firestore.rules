@@ -1,6 +1,6 @@
 rules_version = '2';
 // Security rules: who can read and write what.
-// - The public can SEND sign-ups, invitations and training results, but never read them.
+// - The public can SEND sign-ups and invitations, but never read them.
 // - The public can read only content marked "published" (photos/videos, news, modules).
 // - Only admins (a document in the "admins" collection with their user ID) can read submissions
 //   and change content. Admins are added in the Firebase console, never from the website.
@@ -30,10 +30,6 @@ service cloud.firestore {
       allow create: if okSubmission() && request.resource.data.institution is string
         && request.resource.data.institution.size() > 0 && request.resource.data.institution.size() < 300
         && request.resource.data.consent == true;
-      allow read, update, delete: if isAdmin();
-    }
-    match /trainingResults/{id} {
-      allow create: if okSubmission() && request.resource.data.moduleId is string;
       allow read, update, delete: if isAdmin();
     }
 

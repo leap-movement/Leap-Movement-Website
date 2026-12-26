@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Training | LEAP Movement for All</title>
-  <meta name="description" content="LEAP Movement for All training modules: read aloud, slide by slide, on your phone.">
+  <meta name="description" content="The training modules LEAP Movement for All delivers in schools, universities, churches, mosques and communities.">
   <meta name="theme-color" content="#345292">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.png">
@@ -16,42 +16,35 @@
   <a class="skip" href="#main">Skip to content</a>
   <header id="site-header"></header>
   <main id="main">
-    <section class="page-hero" id="hero"><div class="wrap">
+    <section class="page-hero"><div class="wrap">
       <h1>Training modules</h1>
-      <p>Work through our modules on your phone, slide by slide. Read each slide out loud, then answer a few short questions.</p>
+      <p>What our Training Arm teaches. Every module is delivered in person by our trainers, in schools, universities, churches, mosques and communities across Sierra Leone.</p>
     </div></section>
     <section class="block soft"><div class="wrap" id="training-root"><p class="muted">Loading…</p></div></section>
   </main>
   <script type="module">
-    import { listPublished, getPublished } from "./assets/js/data.js";
-    import { startPlayer } from "./assets/js/player.js";
+    import { listPublished } from "./assets/js/data.js";
     import { esc } from "./assets/js/layout.js";
     const root = document.getElementById("training-root");
-    const id = new URLSearchParams(location.search).get("m");
-    if (id) {
-      const mod = await getPublished("modules", id);
-      if (!mod) root.innerHTML = '<p>That module could not be found. <a href="training.html">See all modules</a></p>';
-      else { document.getElementById("hero").classList.add("hidden"); startPlayer(root, mod); }
-    } else {
-      const mods = await listPublished("modules");
-      root.innerHTML = `
-        <div class="module-list">${mods.map((m) => `
-          <article class="card">
-            <span class="badge">${esc(m.level || "Module")}</span>
-            <h3 style="margin-top:10px">${esc(m.title)}</h3>
-            <p>${esc(m.summary || "")}</p>
-            <p class="muted" style="flex:none;font-size:.9rem">${(m.slides || []).length} slides${m.minutes ? ` · about ${m.minutes} minutes` : ""}${(m.quiz || []).length ? ` · ${m.quiz.length} questions` : ""}</p>
-            <a class="btn" href="training.html?m=${encodeURIComponent(m.id)}">Start module</a>
-          </article>`).join("") || '<p class="muted">Modules will appear here soon.</p>'}
-        </div>
-        <div class="card mt">
-          <h3>Prefer training in person or in your language?</h3>
-          <p style="flex:none">Our Training Arm runs sessions in communities across Sierra Leone, and audio versions in local languages. Join the Movement and tell us what suits you.</p>
-          <div><a class="btn ghost" href="join.html?arm=training">Register for training</a></div>
-        </div>`;
-    }
+    const mods = await listPublished("modules");
+    const meta = (m) => [m.audience && `<strong>For:</strong> ${esc(m.audience)}`, m.length && `<strong>Length:</strong> ${esc(m.length)}`].filter(Boolean).join(" · ");
+    root.innerHTML = `
+      <div class="module-list">${mods.map((m) => `
+        <article class="card">
+          ${m.level ? `<span class="badge">${esc(m.level)}</span>` : ""}
+          <h3 style="margin-top:10px">${esc(m.title)}</h3>
+          <p style="flex:none">${esc(m.summary || "")}</p>
+          ${(m.covers || []).length ? `<p style="flex:none;margin-bottom:4px"><strong>What it covers</strong></p><ul class="covers">${m.covers.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+          ${meta(m) ? `<p class="muted" style="flex:none;font-size:.9rem">${meta(m)}</p>` : ""}
+          <div style="margin-top:auto"><a class="btn" href="invite.html?module=${encodeURIComponent(m.title)}">Invite us to teach this</a></div>
+        </article>`).join("") || '<p class="muted">Our training modules will be listed here soon.</p>'}
+      </div>
+      <div class="card mt">
+        <h3>Bring a LEAP training to your school, church, mosque or community</h3>
+        <p style="flex:none">Our Training Arm comes to you. Tell us about your group and the topics you need, and we'll plan a session together.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="invite.html">Invite LEAP Movement</a><a class="btn ghost" href="join.html?arm=training">Register for training</a></div>
+      </div>`;
   </script>
-
   <footer id="site-footer"></footer>
 </body>
 </html>

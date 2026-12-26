@@ -9,7 +9,6 @@ const root = document.getElementById("admin-root");
 const TABS = [
   { key: "join", label: "Sign-ups", kind: "rows", cols: [["createdAt", "Date"], ["fullName", "Name"], ["phone", "Phone"], ["email", "Email"], ["age", "Age"], ["gender", "Gender"], ["district", "District"], ["community", "Community"], ["arm", "Arm"], ["trainingMode", "Training"], ["language", "Language"], ["availability", "Available"], ["interests", "Topics"], ["heardFrom", "Heard from"]] },
   { key: "invites", label: "Invitations", kind: "rows", cols: [["createdAt", "Date"], ["institution", "Institution"], ["institutionType", "Type"], ["district", "District"], ["location", "Location"], ["contactName", "Contact"], ["contactRole", "Role"], ["phone", "Phone"], ["email", "Email"], ["topics", "Topics"], ["preferredDate", "Preferred date"], ["audienceSize", "People"], ["audience", "Audience"], ["message", "Message"]] },
-  { key: "trainingResults", label: "Training results", kind: "rows", cols: [["createdAt", "Date"], ["name", "Name"], ["phone", "Phone"], ["moduleTitle", "Module"], ["score", "Score"], ["total", "Out of"], ["passed", "Passed"], ["readPercent", "% read"], ["mode", "Mode"]] },
   { key: "media", label: "Photos & videos", kind: "content" },
   { key: "news", label: "News", kind: "content" },
   { key: "modules", label: "Modules", kind: "content" }
@@ -117,57 +116,19 @@ const EDITORS = {
       <div class="field"><label>Text</label><textarea name="body" rows="6">${esc(n.body)}</textarea></div>`
   },
   modules: {
-    blank: { title: "", level: "Foundation", summary: "", minutes: 10, slides: [], quiz: [], passMark: 2, published: false, order: 10 },
-    summary: (m) => `${(m.slides || []).length} slides · ${(m.quiz || []).length} questions`,
+    blank: { title: "", level: "", summary: "", covers: [], audience: "", length: "", published: false, order: 10 },
+    summary: (m) => [m.level, m.length].filter(Boolean).join(" · ") || "Module",
     fields: (m) => `
       <div class="field"><label>Title</label><input type="text" name="title" value="${esc(m.title)}" required></div>
       <div class="row2">
-        <div class="field"><label>Level</label><input type="text" name="level" value="${esc(m.level)}"></div>
-        <div class="field"><label>Minutes (approx.)</label><input type="number" name="minutes" value="${esc(m.minutes)}"></div>
+        <div class="field"><label>Level (optional)</label><p class="hint">e.g. Foundation, Leaders</p><input type="text" name="level" value="${esc(m.level)}"></div>
+        <div class="field"><label>Length (optional)</label><p class="hint">e.g. 2 hours, one day, 3 sessions</p><input type="text" name="length" value="${esc(m.length)}"></div>
       </div>
-      <div class="field"><label>Short description</label><input type="text" name="summary" value="${esc(m.summary)}"></div>
-      <div class="field"><label>Slides</label>
-        <p class="hint">Leave a blank line between slides. Start a line with <code>#</code> for the slide's heading. Optional audio: a line <code>audio: https://…</code> (e.g. a recording in Krio).</p>
-        <textarea name="slidesText" rows="14" style="font-family:ui-monospace,monospace;font-size:.9rem">${esc(slidesToText(m.slides))}</textarea></div>
-      <div class="field"><label>Questions</label>
-        <p class="hint">Blank line between questions. Start the question with <code>Q:</code>, each answer with <code>-</code>, and the correct answer with <code>*</code>.</p>
-        <textarea name="quizText" rows="12" style="font-family:ui-monospace,monospace;font-size:.9rem">${esc(quizToText(m.quiz))}</textarea></div>
-      <div class="field"><label>Pass mark (number of correct answers)</label><input type="number" name="passMark" value="${esc(m.passMark)}"></div>`
+      <div class="field"><label>Who it's for (optional)</label><p class="hint">e.g. Secondary school students, women's groups, church and mosque leaders</p><input type="text" name="audience" value="${esc(m.audience)}"></div>
+      <div class="field"><label>Description</label><p class="hint">A few sentences on what the module is about. Only this description is shown, never the slides.</p><textarea name="summary" rows="4">${esc(m.summary)}</textarea></div>
+      <div class="field"><label>What it covers (optional)</label><p class="hint">One topic per line.</p><textarea name="coversText" rows="6">${esc((m.covers || []).join("\n"))}</textarea></div>`
   }
 };
-
-function slidesToText(slides = []) {
-  return slides.map((s) => [s.heading ? "# " + s.heading : "", s.text, s.audioUrl ? "audio: " + s.audioUrl : ""].filter(Boolean).join("\n")).join("\n\n");
-}
-function textToSlides(t) {
-  return t.split(/\n\s*\n/).map((block) => {
-    const s = { heading: "", text: "" };
-    const text = [];
-    block.split("\n").forEach((line) => {
-      const l = line.trim();
-      if (l.startsWith("#")) s.heading = l.replace(/^#+\s*/, "");
-      else if (/^audio:/i.test(l)) s.audioUrl = l.replace(/^audio:\s*/i, "");
-      else if (l) text.push(l);
-    });
-    s.text = text.join(" ");
-    return s;
-  }).filter((s) => s.text || s.heading);
-}
-function quizToText(quiz = []) {
-  return quiz.map((q) => ["Q: " + q.q, ...q.options.map((o, k) => (k === q.answer ? "* " : "- ") + o)].join("\n")).join("\n\n");
-}
-function textToQuiz(t) {
-  return t.split(/\n\s*\n/).map((block) => {
-    const q = { q: "", options: [], answer: 0 };
-    block.split("\n").forEach((line) => {
-      const l = line.trim();
-      if (/^q:/i.test(l)) q.q = l.replace(/^q:\s*/i, "");
-      else if (l.startsWith("*")) { q.answer = q.options.length; q.options.push(l.replace(/^\*\s*/, "")); }
-      else if (l.startsWith("-")) q.options.push(l.replace(/^-\s*/, ""));
-    });
-    return q;
-  }).filter((q) => q.q && q.options.length > 1);
-}
 
 async function contentPanel(tab, el) {
   el.innerHTML = '<p class="muted">Loading…</p>';
@@ -218,10 +179,7 @@ async function contentPanel(tab, el) {
       data.published = form.published.checked;
       data.order = +data.order || 0;
       if (tab.key === "modules") {
-        data.slides = textToSlides(data.slidesText || ""); delete data.slidesText;
-        data.quiz = textToQuiz(data.quizText || ""); delete data.quizText;
-        data.minutes = +data.minutes || 0; data.passMark = +data.passMark || 0;
-        if (!data.slides.length) return msg(form, "Add at least one slide.");
+        data.covers = (data.coversText || "").split("\n").map((x) => x.trim()).filter(Boolean); delete data.coversText;
       }
       if (!data.title) return msg(form, "Please add a title.");
       try { await saveContent(tab.key, data); contentPanel(tab, el); }
