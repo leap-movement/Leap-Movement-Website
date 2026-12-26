@@ -149,3 +149,16 @@ public/                the website itself
 - **Training modules:** the website shows only a description of each module, never its slides. Admin page → **Modules → + Add new**: title, level, length, who it's for, a short description and the topics it covers (one per line). Tick **Show on the website** when it's ready. Each module has an "Invite us to teach this" button that opens the Invite form with the module's name filled in.
 
 **Membership:** the site has no public Join form (LEAP decided on 26 Dec 2026 that membership is not open to anyone who signs up). Old links to /join go to the Invite page.
+
+## Domain: leapmovementforall.org
+
+Registered at Hostinger (LEAP's account). Added to Firebase Hosting on 26 Dec 2026, and to Authentication → Authorized domains. DNS records needed at Hostinger (Domains → leapmovementforall.org → DNS / Nameservers):
+
+| Action | Type | Name | Value |
+|---|---|---|---|
+| Delete | A | @ | 2.57.91.91 |
+| Add | A | @ | 199.36.158.100 |
+| Add | TXT | @ | hosting-site=leapmovementforall |
+| Change | CNAME | www | leapmovementforall.web.app (was leapmovementforall.org) |
+
+Keep the existing SPF TXT record (`v=spf1 include:_spf.mail.hostinger.com ~all`) so Hostinger email keeps working. After the records are in, Firebase verifies the domain and sets up HTTPS, usually within a few hours. www redirects to leapmovementforall.org.
