@@ -7,8 +7,7 @@ const NAV = [
   ["about.html", "About"],
   ["arms.html", "Our Arms"],
   ["training.html", "Training"],
-  ["media.html", "Media"],
-  ["invite.html", "Invite Us"]
+  ["media.html", "Media"]
 ];
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -29,7 +28,7 @@ function header() {
       <div><strong>LEAP</strong><span>Movement for All</span></div>
     </a>
     <button class="menu-btn" aria-expanded="false" aria-controls="main-nav">Menu</button>
-    <nav class="nav" id="main-nav" aria-label="Main">${links}<a class="btn small yellow" href="join.html">Join the Movement</a></nav>
+    <nav class="nav" id="main-nav" aria-label="Main">${links}<a class="btn small yellow" href="invite.html">Invite Us</a></nav>
   </div>`;
 }
 
@@ -46,7 +45,6 @@ function footer() {
       <div>
         <h3>Get involved</h3>
         <ul>
-          <li><a href="join.html">Join LEAP Movement for All</a></li>
           <li><a href="invite.html">Invite LEAP Movement to your institution</a></li>
           <li><a href="training.html">Training modules</a></li>
           <li><a href="media.html">Photos and videos</a></li>

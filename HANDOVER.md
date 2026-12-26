@@ -18,15 +18,14 @@ There is no server to maintain and no monthly bill at this size. The only regula
 |---|---|
 | Home, About, Our Arms | Vision, mission, the Youth Arm, Women's Wing and Training Arm |
 | Media | Photos and videos (videos play from LEAP's YouTube channel) |
-| Training | Modules people read slide by slide, out loud, then answer questions |
-| Join | "Join LEAP Movement for All" form. Sign-ups are saved for the team. |
+| Training | A description of each training module (never the slides), with an "Invite us to teach this" button |
 | Invite Us | "Invite LEAP Movement to your institution" form |
 | Privacy | How personal details are handled |
-| Admin (`/admin`) | For the team only: see sign-ups, invitations and training results, download them as spreadsheets, and add photos, videos, news and modules |
+| Admin (`/admin`) | For the team only: see invitations, download them as a spreadsheet, and add photos, videos, news and module descriptions |
 
 The site installs on phones like an app ("Add to Home screen"). Once someone has visited, it keeps working on a weak connection.
 
-**Keep this site non-political.** It is the education and consultancy arm. It must not mention the party, elections or link to any party website, and sign-ups collected here must not be passed on to any other organisation (the Privacy page promises this).
+**Keep this site non-political.** It is the education and consultancy arm. It must not mention the party, elections or link to any party website, and invitation details collected here must not be passed on to any other organisation (the Privacy page promises this).
 
 ---
 
@@ -71,7 +70,7 @@ Repeat step 2 for each team member who needs admin access. To remove someone, de
 
 ## 3. Everyday use (admin page)
 
-- **Sign-ups / Invitations / Training results:** search, and use **Download spreadsheet (CSV)** to open in Excel or Google Sheets. Follow up from there by phone, SMS or WhatsApp.
+- **Invitations:** search, and use **Download spreadsheet (CSV)** to open in Excel or Google Sheets. Follow up from there by phone, SMS or WhatsApp.
 - **Photos & videos**
   - **Videos:** upload to LEAP's YouTube channel first, then add the YouTube link here. To let people download the original file, also put it in Google Drive (shared as "Anyone with the link") and paste that link in "Download link".
   - **Photos:** paste a direct link to the image. Choose the arm so it shows on that arm's section.
@@ -148,3 +147,5 @@ public/                the website itself
 
 - **Videos:** upload them to LEAP's YouTube channel as **Public** or **Unlisted** (both can be shown on the website; Unlisted ones don't appear in YouTube search). Keep **Allow embedding** switched on (YouTube Studio → the video → Details → Show more → License). Then on the admin page: **Photos & videos → + Add new → Type: YouTube video**, paste the video's link, add a title, choose the arm, and Save. It appears on the Media page, and on the Home and Arms pages.
 - **Training modules:** the website shows only a description of each module, never its slides. Admin page → **Modules → + Add new**: title, level, length, who it's for, a short description and the topics it covers (one per line). Tick **Show on the website** when it's ready. Each module has an "Invite us to teach this" button that opens the Invite form with the module's name filled in.
+
+**Membership:** the site has no public Join form (LEAP decided on 26 Dec 2026 that membership is not open to anyone who signs up). Old links to /join go to the Invite page.

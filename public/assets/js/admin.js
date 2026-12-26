@@ -7,7 +7,7 @@ import { ARMS } from "./media.js";
 const root = document.getElementById("admin-root");
 
 const TABS = [
-  { key: "join", label: "Sign-ups", kind: "rows", cols: [["createdAt", "Date"], ["fullName", "Name"], ["phone", "Phone"], ["email", "Email"], ["age", "Age"], ["gender", "Gender"], ["district", "District"], ["community", "Community"], ["arm", "Arm"], ["trainingMode", "Training"], ["language", "Language"], ["availability", "Available"], ["interests", "Topics"], ["heardFrom", "Heard from"]] },
+  { key: "join", label: "Sign-ups", hidden: true, kind: "rows", cols: [["createdAt", "Date"], ["fullName", "Name"], ["phone", "Phone"], ["email", "Email"], ["age", "Age"], ["gender", "Gender"], ["district", "District"], ["community", "Community"], ["arm", "Arm"], ["trainingMode", "Training"], ["language", "Language"], ["availability", "Available"], ["interests", "Topics"], ["heardFrom", "Heard from"]] },
   { key: "invites", label: "Invitations", kind: "rows", cols: [["createdAt", "Date"], ["institution", "Institution"], ["institutionType", "Type"], ["district", "District"], ["location", "Location"], ["contactName", "Contact"], ["contactRole", "Role"], ["phone", "Phone"], ["email", "Email"], ["topics", "Topics"], ["preferredDate", "Preferred date"], ["audienceSize", "People"], ["audience", "Audience"], ["message", "Message"]] },
   { key: "media", label: "Photos & videos", kind: "content" },
   { key: "news", label: "News", kind: "content" },
@@ -15,7 +15,7 @@ const TABS = [
 ];
 
 let session = null;
-let active = "join";
+let active = "invites";
 
 onAdmin((s) => { session = s; render(); });
 
@@ -36,7 +36,7 @@ function render() {
       <p class="muted" style="margin:0">Signed in as ${esc(session.user.email)}</p>
       ${LIVE ? '<button class="btn small ghost" id="out">Sign out</button>' : ""}
     </div>
-    <div class="tabs" role="tablist">${TABS.map((t) => `<button role="tab" aria-selected="${t.key === active}" data-tab="${t.key}">${t.label}</button>`).join("")}</div>
+    <div class="tabs" role="tablist">${TABS.filter((t) => !t.hidden).map((t) => `<button role="tab" aria-selected="${t.key === active}" data-tab="${t.key}">${t.label}</button>`).join("")}</div>
     <div id="panel"></div>`;
   root.querySelector("#out")?.addEventListener("click", signOut);
   root.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { active = b.dataset.tab; render(); }));
