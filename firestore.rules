@@ -26,6 +26,18 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Vision, mission and contact details shown on every page. Anyone can read; only admins change them.
+    match /site/info {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['vision', 'mission', 'tagline', 'address', 'email', 'phones', 'whatsapp', 'facebook', 'instagram', 'youtube', 'tiktok', 'x', 'inviteAlertUrl', 'updatedAt'])
+        && (!('vision' in request.resource.data) || (request.resource.data.vision is string && request.resource.data.vision.size() <= 2000))
+        && (!('mission' in request.resource.data) || (request.resource.data.mission is string && request.resource.data.mission.size() <= 2000))
+        && (!('inviteAlertUrl' in request.resource.data) || request.resource.data.inviteAlertUrl == ''
+            || request.resource.data.inviteAlertUrl.matches('https://script[.]google[.]com/macros/s/[A-Za-z0-9_-]+/exec'))
+        && request.resource.data.phones is list && request.resource.data.phones.size() <= 10;
+    }
+
     match /{content}/{id} {
       allow read: if content in ['media', 'news', 'modules'] && (resource.data.published == true || isAdmin());
       allow write: if content in ['media', 'news', 'modules'] && isAdmin();

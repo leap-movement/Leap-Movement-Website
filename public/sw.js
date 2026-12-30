@@ -1,6 +1,6 @@
 // Offline support: pages and assets are cached so the site opens on weak connections.
 // Bump VERSION whenever files change so phones pick up the new version.
-const VERSION = "leap-v6";
+const VERSION = "leap-v7";
 const CORE = [
   "./", "index.html", "about.html", "arms.html", "training.html", "media.html", "invite.html", "privacy.html",
   "assets/css/site.css", "assets/js/layout.js", "assets/js/data.js", "assets/js/samples.js", "assets/js/site-info.js",

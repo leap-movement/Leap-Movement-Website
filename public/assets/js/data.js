@@ -1,3 +1,4 @@
+import { SITE } from "./site-info.js";
 // Data layer. Uses Firebase (Firestore + Auth) when firebase-config.js is filled in,
 // otherwise runs in preview mode with sample content and browser-only storage.
 import { firebaseConfig } from "./firebase-config.js";
@@ -38,7 +39,18 @@ export async function submit(collectionName, data) {
   }
   const { fs, db } = await fb();
   await fs.addDoc(fs.collection(db, collectionName), { ...clean, createdAt: fs.serverTimestamp() });
+  if (collectionName === "invites") emailAlert(clean);
   return { preview: false };
+}
+
+/** Emails LEAP about a saved invitation. The invitation is already safe in the database, so a failure here is only logged. */
+async function emailAlert(data) {
+  // The link is set under admin > Site details; read it fresh in case the page loaded before it arrived.
+  const url = SITE.inviteAlertUrl || (await getSiteInfo().catch(() => ({}))).inviteAlertUrl;
+  if (!url) return;
+  // no-cors + plain text: Apps Script doesn't answer the browser's cross-site permission check
+  fetch(url, { method: "POST", mode: "no-cors", keepalive: true, body: JSON.stringify(data) })
+    .catch((e) => console.error("Invitation email not sent", e));
 }
 
 /** Published content for public pages: media, news, modules. Newest first (or by `order` when set). */
@@ -131,4 +143,36 @@ export function fmtDate(v) {
   const ms = ts(v);
   if (!ms) return "";
   return new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+/* ---------- Site details (vision, mission, contact) ---------- */
+
+// Fields the admin page can change. Anything not saved there keeps the value in site-info.js.
+export const SITE_FIELDS = ["vision", "mission", "tagline", "address", "email", "phones", "whatsapp", "facebook", "instagram", "youtube", "tiktok", "x", "inviteAlertUrl"];
+
+/**
+ * Saved site details, or {} if none. Public pages read them with one small request
+ * (Firestore's REST API) instead of loading the whole Firebase library.
+ */
+export async function getSiteInfo() {
+  if (!LIVE) { try { return JSON.parse(localStorage.getItem("leap:site") || "{}"); } catch { return {}; } }
+  const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/site/info?key=${firebaseConfig.apiKey}`;
+  const r = await fetch(url);
+  if (r.status === 404) return {};
+  if (!r.ok) throw new Error("Couldn't load site details.");
+  const out = {};
+  for (const [k, v] of Object.entries((await r.json()).fields || {})) {
+    if (!SITE_FIELDS.includes(k)) continue;
+    if ("stringValue" in v) out[k] = v.stringValue;
+    else if (v.arrayValue) out[k] = (v.arrayValue.values || []).map((x) => x.stringValue).filter(Boolean);
+  }
+  return out;
+}
+
+export async function saveSiteInfo(info) {
+  const clean = {};
+  for (const k of SITE_FIELDS) if (k in info) clean[k] = info[k];
+  if (!LIVE) { localStorage.setItem("leap:site", JSON.stringify(clean)); return; }
+  const { fs, db } = await fb();
+  await fs.setDoc(fs.doc(db, "site", "info"), { ...clean, updatedAt: fs.serverTimestamp() });
 }

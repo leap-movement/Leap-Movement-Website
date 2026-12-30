@@ -1,6 +1,7 @@
 // Admin page. Only people listed in the Firestore "admins" collection can read sign-ups or change content
 // (the Firestore security rules enforce this; this page only hides what they can't use anyway).
-import { onAdmin, signIn, signOut, listAll, saveContent, removeItem, fmtDate, LIVE } from "./data.js";
+import { onAdmin, signIn, signOut, listAll, saveContent, removeItem, fmtDate, LIVE, getSiteInfo, saveSiteInfo } from "./data.js";
+import { SITE } from "./site-info.js";
 import { esc } from "./layout.js";
 import { ARMS } from "./media.js";
 
@@ -11,7 +12,8 @@ const TABS = [
   { key: "invites", label: "Invitations", kind: "rows", cols: [["createdAt", "Date"], ["institution", "Institution"], ["institutionType", "Type"], ["district", "District"], ["location", "Location"], ["contactName", "Contact"], ["contactRole", "Role"], ["phone", "Phone"], ["email", "Email"], ["topics", "Topics"], ["preferredDate", "Preferred date"], ["audienceSize", "People"], ["audience", "Audience"], ["message", "Message"]] },
   { key: "media", label: "Photos & videos", kind: "content" },
   { key: "news", label: "News", kind: "content" },
-  { key: "modules", label: "Modules", kind: "content" }
+  { key: "modules", label: "Modules", kind: "content" },
+  { key: "site", label: "Site details", kind: "site" }
 ];
 
 let session = null;
@@ -41,7 +43,7 @@ function render() {
   root.querySelector("#out")?.addEventListener("click", signOut);
   root.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { active = b.dataset.tab; render(); }));
   const tab = TABS.find((t) => t.key === active);
-  (tab.kind === "rows" ? rowsPanel : contentPanel)(tab, root.querySelector("#panel"));
+  (tab.kind === "rows" ? rowsPanel : tab.kind === "site" ? sitePanel : contentPanel)(tab, root.querySelector("#panel"));
 }
 
 const show = (v) => (Array.isArray(v) ? v.join(", ") : typeof v === "boolean" ? (v ? "Yes" : "No") : v ?? "");
@@ -193,3 +195,68 @@ async function contentPanel(tab, el) {
   };
 }
 function msg(form, text) { const m = form.querySelector("#msg"); m.className = "notice err"; m.textContent = text; }
+
+/* Vision, mission and contact details. Saving updates every page straight away; no code or deploy needed. */
+async function sitePanel(_tab, el) {
+  el.innerHTML = '<p class="muted">Loading…</p>';
+  let saved = {};
+  try { saved = await getSiteInfo(); } catch (e) { el.innerHTML = `<p class="notice err">${esc(e.message)}</p>`; return; }
+  const v = {
+    vision: saved.vision ?? SITE.vision, mission: saved.mission ?? SITE.mission,
+    tagline: saved.tagline ?? SITE.tagline, address: saved.address ?? SITE.address, email: saved.email ?? SITE.email,
+    phones: (saved.phones ?? SITE.phones).join("\n"), whatsapp: saved.whatsapp ?? SITE.whatsapp,
+    facebook: saved.facebook ?? SITE.social.facebook, instagram: saved.instagram ?? SITE.social.instagram,
+    youtube: saved.youtube ?? SITE.social.youtube, tiktok: saved.tiktok ?? SITE.social.tiktok, x: saved.x ?? SITE.social.x,
+    inviteAlertUrl: saved.inviteAlertUrl ?? SITE.inviteAlertUrl
+  };
+  const area = (k, label, help, rows = 5) => `<div class="field"><label for="s-${k}">${label}</label><textarea id="s-${k}" name="${k}" rows="${rows}" maxlength="2000">${esc(v[k])}</textarea>${help ? `<p class="muted" style="font-size:.85rem;margin:4px 0 0">${help}</p>` : ""}</div>`;
+  const line = (k, label, help = "", type = "text") => `<div class="field"><label for="s-${k}">${label}</label><input id="s-${k}" name="${k}" type="${type}" maxlength="300" value="${esc(v[k])}">${help ? `<p class="muted" style="font-size:.85rem;margin:4px 0 0">${help}</p>` : ""}</div>`;
+  el.innerHTML = `
+    <form class="form-card" style="max-width:none">
+      <h2 style="font-size:1.3rem">Site details</h2>
+      <p class="muted">Changes show on every page as soon as you press Save.</p>
+      ${area("vision", "Our vision", "Shown on the Home and About pages.")}
+      ${area("mission", "Our mission", "Shown on the Home and About pages.")}
+      ${area("tagline", "Footer line", "The line along the bottom of every page.", 2)}
+      <h3 class="mt">Contact details</h3>
+      ${area("phones", "Phone numbers", "One number per line, e.g. +232 88 235566.", 3)}
+      ${line("whatsapp", "WhatsApp number", "Digits only, with the country code and no + or spaces, e.g. 23276960666.")}
+      ${line("email", "Email", "", "email")}
+      ${line("address", "Address")}
+      <h3 class="mt">Social media</h3>
+      <p class="muted" style="font-size:.9rem">Paste the full link to each page. Leave empty to hide it.</p>
+      <div class="row2">${line("facebook", "Facebook", "", "url")}${line("instagram", "Instagram", "", "url")}</div>
+      <div class="row2">${line("youtube", "YouTube", "", "url")}${line("tiktok", "TikTok", "", "url")}</div>
+      ${line("x", "X (Twitter)", "", "url")}
+      <h3 class="mt">Invitation emails</h3>
+      ${line("inviteAlertUrl", "Invitation email link", "Paste the Apps Script web app link (it ends in /exec) to email every new invitation to LEAP's inbox. Leave empty to stop the emails. Setup steps: HANDOVER.md, \"Invitation emails\".", "url")}
+      <div role="status" id="msg"></div>
+      <button class="btn" type="submit">Save</button>
+    </form>`;
+  const form = el.querySelector("form");
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries([...new FormData(form).entries()].map(([k, x]) => [k, String(x).trim()]));
+    const out = {};
+    for (const k of ["vision", "mission", "tagline", "address", "email"]) if (f[k]) out[k] = f[k];
+    out.phones = f.phones.split("\n").map((x) => x.trim()).filter(Boolean);
+    if (!out.phones.length) return msg(form, "Please keep at least one phone number.");
+    const wa = f.whatsapp.replace(/\D/g, "");
+    if (f.whatsapp && wa.length < 8) return msg(form, "The WhatsApp number should be digits with the country code, e.g. 23276960666.");
+    if (wa) out.whatsapp = wa;
+    for (const k of ["facebook", "instagram", "youtube", "tiktok", "x"]) {
+      if (f[k] && !/^https:\/\//.test(f[k])) return msg(form, "Social media links should start with https://");
+      out[k] = f[k];
+    }
+    if (f.inviteAlertUrl && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(f.inviteAlertUrl))
+      return msg(form, "The invitation email link should look like https://script.google.com/macros/s/…/exec");
+    out.inviteAlertUrl = f.inviteAlertUrl;
+    const b = form.querySelector("button[type=submit]"); b.disabled = true; b.textContent = "Saving…";
+    try {
+      await saveSiteInfo(out);
+      try { localStorage.removeItem("leap:site-cache"); } catch {}
+      const m = form.querySelector("#msg"); m.className = "notice ok"; m.textContent = "Saved. The website now shows these details.";
+    } catch (ex) { msg(form, ex.message); }
+    b.disabled = false; b.textContent = "Save";
+  };
+}

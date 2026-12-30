@@ -1,6 +1,6 @@
 // Shared header, footer and app setup for every page.
 import { SITE } from "./site-info.js";
-import { LIVE } from "./data.js";
+import { LIVE, getSiteInfo } from "./data.js";
 
 const NAV = [
   ["index.html", "Home"],
@@ -66,7 +66,22 @@ function footer() {
   <div class="footer-band">${esc(SITE.tagline)}</div>`;
 }
 
+/** Puts saved details onto the page: footer, contact lines, and any element marked data-site="vision" etc. */
+function applySite(info) {
+  const { facebook, instagram, youtube, tiktok, x, ...rest } = info;
+  Object.assign(SITE, rest);
+  for (const [k, v] of Object.entries({ facebook, instagram, youtube, tiktok, x })) if (v !== undefined) SITE.social[k] = v;
+  const f = document.getElementById("site-footer");
+  if (f && f.innerHTML) f.innerHTML = footer();
+  document.querySelectorAll("[data-site]").forEach((el) => {
+    const v = SITE[el.dataset.site];
+    if (typeof v === "string" && v) el.textContent = v;
+  });
+}
+
 export function initLayout() {
+  // Last saved details first (no flicker), then the latest from the database.
+  try { const c = JSON.parse(localStorage.getItem("leap:site-cache") || "null"); if (c) applySite(c); } catch {}
   const h = document.getElementById("site-header");
   const f = document.getElementById("site-footer");
   if (h) { h.className = "site-header"; h.innerHTML = header(); }
@@ -78,6 +93,11 @@ export function initLayout() {
     btn.setAttribute("aria-expanded", open);
     btn.textContent = open ? "Close" : "Menu";
   });
+  applySite({});
+  getSiteInfo().then((info) => {
+    try { localStorage.setItem("leap:site-cache", JSON.stringify(info)); } catch {}
+    applySite(info);
+  }).catch(() => {});
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }

@@ -104,13 +104,37 @@ On phones with Chrome (most Android phones), the microphone listens while the le
 
 ---
 
+## Invitation emails
+
+Every invitation sent through the **Invite LEAP Movement** form is saved in the database (admin page → Invitations). It can also be emailed to **leapmovementforall@gmail.com** with all its details; replying to that email goes to the person who sent the invitation, if they gave an email address.
+
+The email is sent by a small Google Apps Script web app, `tools/invite-email.gs`, which runs from **LEAP's own Google account** (free). The recipient is fixed inside the script, so its public link can never be used to email anyone else. If the email ever fails, the invitation is still saved and shows on the admin page.
+
+**Setting it up (about 10 minutes, once):**
+1. Sign in to Google as **leapmovementforall@gmail.com** and open **script.google.com** → **New project**. Click "Untitled project" at the top and name it "LEAP invite emails".
+2. Delete everything in the editor. Open `tools/invite-email.gs` on GitHub, copy all of it, paste it into the editor, and press **Save** (the disk icon).
+3. In the function menu next to **Run**, choose **sendTest**, then press **Run**. Google asks for permission: **Review permissions** → choose the LEAP account → **Advanced** → **Go to LEAP invite emails (unsafe)** → **Allow**. ("Unsafe" only means Google hasn't reviewed your own script.) A "New invitation: TEST - please ignore" email should arrive in the LEAP inbox; check Spam too.
+4. **Deploy → New deployment** → click the gear → **Web app**. Execute as: **Me**. Who has access: **Anyone**. Press **Deploy** and copy the **Web app URL** (it ends in `/exec`).
+5. On the website's admin page → **Site details** → **Invitation email link**, paste the link and press **Save**. Emails start straight away; nothing to publish.
+6. Send one test invitation from the website's Invite page and check the email arrives. Then delete the test invitation on the admin page.
+
+To stop the emails, empty the **Invitation email link** box and press Save. If you change the script later, use **Deploy → Manage deployments → Edit → New version** so the link stays the same.
+
+---
+
 ## 4. Changing text and contact details
 
-- **Phone numbers, email, address, WhatsApp, social media links:** `public/assets/js/site-info.js`
+**The easy way (no code):** admin page → **Site details**. Change the vision, mission, footer line, phone numbers, WhatsApp, email, address or social media links and press **Save**. Every page shows the change straight away. Nothing to deploy.
+
+**In the code** (for anything else, such as other page text):
+
+- **Starting values for phone numbers, email, address, WhatsApp, social media links, vision and mission:** `public/assets/js/site-info.js` (what's saved under Site details takes priority)
 - **Colours:** the top of `public/assets/css/site.css`
 - **Page text:** the `.html` files in `public/`
 
-After any change, run `firebase deploy` again. If you changed files, also raise `VERSION` in `public/sw.js` (e.g. `leap-v2`) so phones fetch the new version.
+**Publishing is automatic.** Any change saved to the `main` branch on GitHub publishes the website by itself within about two minutes. That includes edits made on github.com in the browser: open the file, click the pencil, make the change, and press **Commit changes**. You can watch it under the repository's **Actions** tab ("Publish website"); a green tick means it's live. Each publish also gives the site a new version, so there's no need to change `VERSION` in `public/sw.js` by hand.
+
+How it works: `.github/workflows/publish.yml` uses the repository secret `FIREBASE_SERVICE_ACCOUNT`, a key for the service account `github-deploy@leapmovementforall-20994.iam.gserviceaccount.com`, which can only publish the website (Firebase Hosting). To stop automatic publishing, delete that secret or disable the workflow under Actions. Changes to `firestore.rules` still need `firebase deploy --only firestore:rules` from a computer.
 
 ---
 
