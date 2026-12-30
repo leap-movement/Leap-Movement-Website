@@ -5,7 +5,7 @@ export const SITE = {
   motto: "Giving your life and mine a meaning",
   tagline: "Giving your life and mine a meaning in this era, through diligent and acceptable service to humanity.",
   email: "leapmovementforall@gmail.com",
-  phones: ["+232 76 960666", "+232 88 235566", "+232 99 780459", "+232 31 569243"],
+  phones: ["+232 88 235566", "+232 76 960666"],
   whatsapp: "23276960666", // number used for the WhatsApp button, digits only with country code
   address: "Head Office, Industrial Estate, Wellington, Freetown, Sierra Leone",
   social: {
