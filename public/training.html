@@ -26,7 +26,15 @@
     import { listPublished } from "./assets/js/data.js";
     import { esc } from "./assets/js/layout.js";
     const root = document.getElementById("training-root");
-    const mods = await listPublished("modules");
+    root.setAttribute("aria-live", "polite");
+    let mods;
+    try {
+      mods = await listPublished("modules");
+    } catch (error) {
+      console.error("Training modules could not be loaded", error);
+      root.innerHTML = '<div class="notice err" role="alert">Our training modules could not be loaded right now. Please refresh the page or try again later.</div>';
+      return;
+    }
     const meta = (m) => [m.audience && `<strong>For:</strong> ${esc(m.audience)}`, m.length && `<strong>Length:</strong> ${esc(m.length)}`].filter(Boolean).join(" · ");
     root.innerHTML = `
       <div class="module-list">${mods.map((m) => `
