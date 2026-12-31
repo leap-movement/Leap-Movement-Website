@@ -88,10 +88,23 @@ export function initLayout() {
   if (f) { f.className = "site-footer"; f.innerHTML = footer(); }
   const btn = document.querySelector(".menu-btn");
   const nav = document.getElementById("main-nav");
-  btn?.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
+  const setMenu = (open) => {
+    nav.classList.toggle("open", open);
     btn.setAttribute("aria-expanded", open);
     btn.textContent = open ? "Close" : "Menu";
+  };
+  btn?.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true"));
+  nav?.addEventListener("click", (e) => {
+    if (e.target.closest("a")) setMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && btn?.getAttribute("aria-expanded") === "true") {
+      setMenu(false);
+      btn.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (btn?.getAttribute("aria-expanded") === "true" && !e.target.closest(".site-header")) setMenu(false);
   });
   applySite({});
   getSiteInfo().then((info) => {
