@@ -14,10 +14,10 @@ export function renderMediaItem(m) {
   let thumb = "", actions = "";
   if (m.type === "youtube" && youtubeId(m.url)) {
     const id = youtubeId(m.url);
-    thumb = `<button class="thumb yt" data-yt="${esc(id)}" aria-label="Play video: ${esc(m.title)}" style="border:0;padding:0;cursor:pointer;background-image:url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')"><span style="background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:10px 18px">▶ Play</span></button>`;
+    thumb = `<button class="thumb yt" data-yt="${esc(id)}" data-title="${esc(m.title)}" aria-label="Play video: ${esc(m.title)}" style="border:0;padding:0;cursor:pointer;background-image:url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')"><span style="background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:10px 18px">▶ Play</span></button>`;
     actions = `<a class="btn small ghost" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">Open on YouTube</a>`;
   } else if (m.type === "image" && m.url) {
-    thumb = `<div class="thumb"><img src="${esc(m.url)}" alt="${esc(m.title)}" loading="lazy"></div>`;
+    thumb = `<div class="thumb"><img src="${esc(m.url)}" alt="${esc(m.title)}" loading="lazy" decoding="async"></div>`;
     actions = `<a class="btn small ghost" href="${esc(m.url)}" target="_blank" rel="noopener" download>View / download</a>`;
   } else {
     thumb = `<div class="thumb placeholder">${esc(m.caption || "Photo or video goes here")}</div>`;
@@ -40,6 +40,11 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const wrap = document.createElement("div");
   wrap.className = "thumb";
-  wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  const frame = document.createElement("iframe");
+  frame.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+  frame.title = b.dataset.title || "Video";
+  frame.allow = "autoplay; encrypted-media; picture-in-picture";
+  frame.allowFullscreen = true;
+  wrap.append(frame);
   b.replaceWith(wrap);
 });

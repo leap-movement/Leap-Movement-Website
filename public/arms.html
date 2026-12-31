@@ -68,13 +68,20 @@
     import { listPublished } from "./assets/js/data.js";
     import { renderMediaItem } from "./assets/js/media.js";
     import { ALBUMS, renderAlbumCard } from "./assets/js/albums.js";
-    const all = await listPublished("media");
-    document.querySelectorAll("[data-arm]").forEach((el) => {
-      const items = all.filter((m) => m.arm === el.dataset.arm).slice(0, 2);
-      let html = items.map(renderMediaItem).join("");
-      if (el.dataset.arm === "training" && items.length < 2) html += ALBUMS.slice(0, 2 - items.length).map(renderAlbumCard).join("");
-      el.innerHTML = html;
-    });
+    try {
+      const all = await listPublished("media");
+      document.querySelectorAll("[data-arm]").forEach((el) => {
+        const items = all.filter((m) => m.arm === el.dataset.arm).slice(0, 2);
+        let html = items.map(renderMediaItem).join("");
+        if (el.dataset.arm === "training" && items.length < 2) html += ALBUMS.slice(0, 2 - items.length).map(renderAlbumCard).join("");
+        el.innerHTML = html;
+      });
+    } catch (error) {
+      console.error("Arm photos and videos could not be loaded", error);
+      document.querySelectorAll("[data-arm]").forEach((el) => {
+        el.innerHTML = '<p class="notice err" role="alert">Photos and videos could not be loaded right now. Please try again later.</p>';
+      });
+    }
   </script>
 
   <footer id="site-footer"></footer>

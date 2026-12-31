@@ -108,12 +108,24 @@
     import { renderMediaItem } from "./assets/js/media.js";
     import { ALBUMS, renderAlbumCard } from "./assets/js/albums.js";
     import { esc } from "./assets/js/layout.js";
-    const media = (await listPublished("media")).slice(0, 3);
-    document.getElementById("home-media").innerHTML = media.map(renderMediaItem).join("") + ALBUMS.slice(0, 3 - media.length).map(renderAlbumCard).join("");
-    const news = (await listPublished("news")).slice(0, 4);
-    document.getElementById("home-news").innerHTML = news.length
-      ? news.map((n) => `<article class="card"><span class="muted" style="font-size:.85rem">${esc(fmtDate(n.createdAt))}</span><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p></article>`).join("")
-      : '<p class="muted">News will appear here.</p>';
+    const mediaRoot = document.getElementById("home-media");
+    const newsRoot = document.getElementById("home-news");
+    try {
+      const media = (await listPublished("media")).slice(0, 3);
+      mediaRoot.innerHTML = media.map(renderMediaItem).join("") + ALBUMS.slice(0, 3 - media.length).map(renderAlbumCard).join("");
+    } catch (error) {
+      console.error("Home photos and videos could not be loaded", error);
+      mediaRoot.innerHTML = '<p class="notice err" role="alert">Photos and videos could not be loaded right now. Please try again later.</p>';
+    }
+    try {
+      const news = (await listPublished("news")).slice(0, 4);
+      newsRoot.innerHTML = news.length
+        ? news.map((n) => `<article class="card"><span class="muted" style="font-size:.85rem">${esc(fmtDate(n.createdAt))}</span><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p></article>`).join("")
+        : '<p class="muted">News will appear here.</p>';
+    } catch (error) {
+      console.error("Home news could not be loaded", error);
+      newsRoot.innerHTML = '<p class="notice err" role="alert">News could not be loaded right now. Please try again later.</p>';
+    }
   </script>
 </body>
 </html>

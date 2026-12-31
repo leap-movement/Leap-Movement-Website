@@ -34,7 +34,7 @@
         <button aria-pressed="false" data-f="women">Women's Wing</button>
         <button aria-pressed="false" data-f="training">Training Arm</button>
       </div>
-      <div class="media-grid" id="gallery"></div>
+      <div class="media-grid" id="gallery" aria-live="polite"></div>
     </div></section>
   </main>
   <script type="module">
@@ -45,18 +45,30 @@
     document.getElementById("prog-name").textContent = PROGRAMME.name;
     document.getElementById("prog-summary").textContent = PROGRAMME.summary;
     document.getElementById("albums").innerHTML = ALBUMS.map(renderAlbumCard).join("");
-    const all = await listPublished("media");
     const g = document.getElementById("gallery");
-    if (all.length) document.getElementById("more").hidden = false;
+    const more = document.getElementById("more");
+    let all;
+    try {
+      all = await listPublished("media");
+    } catch (error) {
+      console.error("Media could not be loaded", error);
+      more.hidden = false;
+      g.innerHTML = '<p class="notice err" role="alert">Photos and videos could not be loaded right now. Please try again later.</p>';
+      document.querySelectorAll("[data-f]").forEach((b) => { b.disabled = true; });
+      all = null;
+    }
+    if (all?.length) more.hidden = false;
     const show = (f) => {
       const items = f === "all" ? all : all.filter((m) => m.arm === f);
       g.innerHTML = items.length ? items.map(renderMediaItem).join("") : '<p class="muted">Nothing here yet.</p>';
     };
-    document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
-      document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === b));
-      show(b.dataset.f);
-    }));
-    show("all");
+    if (all) {
+      document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
+        document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        show(b.dataset.f);
+      }));
+      show("all");
+    }
   </script>
 
   <footer id="site-footer"></footer>

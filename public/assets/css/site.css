@@ -133,6 +133,8 @@ section.block.soft { background: var(--bg-soft); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .filters button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--ink); }
 .filters button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.filters button:disabled { opacity: .55; cursor: not-allowed; }
+.filters button:disabled:hover { transform: none; }
 
 /* Forms */
 .form-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; max-width: 720px; }
@@ -406,8 +408,8 @@ section.block.soft { background: linear-gradient(180deg, var(--bg-soft), #fff); 
   transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
 }
 .field input:focus, .field select:focus, .field textarea:focus {
-  border-color: var(--sky);
-  box-shadow: 0 0 0 3px rgba(31,154,214,.16);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(52,82,146,.16);
 }
 .choices label { min-height: 44px; transition: background .18s var(--ease), border-color .18s var(--ease); }
 .choices label:hover { background: var(--sky-soft); border-color: var(--sky); }
@@ -492,4 +494,84 @@ dialog.viewer { box-shadow: 0 24px 80px rgba(0,0,0,.55); }
     transition-duration: .01ms !important;
   }
   .card:hover, .media-item:hover, .btn:hover { transform: none; }
+}
+
+/* Page-level layout refinements */
+main { min-width: 0; }
+section[id] { scroll-margin-top: 6rem; }
+.page-hero .wrap { max-width: 980px; }
+.page-hero h1 { max-width: 20ch; }
+.page-hero p { max-width: 58ch; }
+.hero .wrap > div:first-child { min-width: 0; }
+.hero .actions .btn { display: inline-flex; align-items: center; justify-content: center; }
+:focus-visible { outline-color: var(--blue); }
+.hero :focus-visible,
+.page-hero :focus-visible { outline-color: var(--yellow); }
+.site-footer :focus-visible { outline-color: #fff; }
+
+.grid.two > .statement {
+  height: 100%;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--yellow);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.grid.two > .statement p { max-width: 64ch; }
+
+#youth .grid.two,
+#women .grid.two,
+#training .grid.two { align-items: center; }
+#youth .grid.two > div:first-child,
+#women .grid.two > div:first-child,
+#training .grid.two > div:first-child { max-width: 62ch; }
+#youth .grid.two > div:first-child > p,
+#women .grid.two > div:first-child > p,
+#training .grid.two > div:first-child > p { line-height: 1.75; }
+#youth .grid.two > div:first-child > .btn,
+#women .grid.two > div:first-child > .btn { margin-top: .5rem; }
+#youth .media-grid,
+#women .media-grid,
+#training .media-grid { align-content: center; }
+
+.form-card { margin-inline: auto; }
+.form-card > .field:last-of-type { margin-bottom: 1.5rem; }
+.field input::placeholder,
+.field textarea::placeholder { color: var(--muted); opacity: .8; }
+.field select { cursor: pointer; }
+.field input[type="checkbox"] { accent-color: var(--blue); }
+.form-card button[type="submit"] { min-width: 11rem; }
+
+.media-grid:empty { min-height: 0; }
+.media-item .thumb img { object-fit: cover; }
+.media-item button.thumb:hover img { transform: scale(1.025); }
+.media-item button.thumb:focus-visible { z-index: 1; }
+.media-item .body .meta { line-height: 1.45; }
+.viewer-top, .v-foot { flex-shrink: 0; }
+.v-stage { min-height: min(58vh, 32rem); }
+.v-strip button { min-width: 44px; min-height: 44px; }
+
+.site-footer .wrap > .grid > div { min-width: 0; }
+.site-footer a:focus-visible { border-radius: 3px; }
+
+@media (hover: hover) {
+  .card:hover,
+  .media-item:hover { transform: translateY(-3px); }
+}
+
+@media (max-width: 800px) {
+  .hero .wrap { gap: 1.75rem; }
+  .hero .logo-big { width: min(42vw, 200px); }
+  .cta-band .wrap { align-items: flex-start; }
+}
+
+@media (max-width: 620px) {
+  .page-hero h1 { max-width: 16ch; }
+  .grid.two > .statement { padding: 1.25rem; }
+  .form-card { width: 100%; }
+  .form-card button[type="submit"] { width: 100%; }
+  .v-stage { min-height: 42vh; }
+  .viewer-top { padding: 10px 12px; }
+  .v-foot { gap: 10px; padding: 10px 12px; }
 }
