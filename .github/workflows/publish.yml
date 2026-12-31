@@ -1,0 +1,36 @@
+# Publishes the website to Firebase Hosting whenever something in public/ (or the rules)
+# changes on main, including edits made on github.com in the browser.
+# Uses the FIREBASE_SERVICE_ACCOUNT secret: a key for a service account that can only publish hosting.
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+    paths: ["public/**", "firebase.json", ".github/workflows/publish.yml"]
+  workflow_dispatch: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Give the site a new version each time, so phones that saved it pick up the change.
+      - name: Stamp the version
+        run: sed -i -E "s/const VERSION = \"[^\"]*\"/const VERSION = \"leap-${GITHUB_SHA::7}\"/" public/sw.js && grep "const VERSION" public/sw.js
+
+      - name: Sign in to Firebase
+        run: printf '%s' '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/sa.json"
+
+      - name: Publish
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: npx --yes firebase-tools@14 deploy --only hosting --project leapmovementforall-20994 --non-interactive
+
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
