@@ -25,33 +25,37 @@
   <script type="module">
     import { listPublished } from "./assets/js/data.js";
     import { esc } from "./assets/js/layout.js";
-    const root = document.getElementById("training-root");
-    root.setAttribute("aria-live", "polite");
-    let mods;
-    try {
-      mods = await listPublished("modules");
-    } catch (error) {
-      console.error("Training modules could not be loaded", error);
-      root.innerHTML = '<div class="notice err" role="alert">Our training modules could not be loaded right now. Please refresh the page or try again later.</div>';
-      return;
+    async function renderModules() {
+      const root = document.getElementById("training-root");
+      root.setAttribute("aria-live", "polite");
+      let mods;
+      try {
+        mods = await listPublished("modules");
+      } catch (error) {
+        console.error("Training modules could not be loaded", error);
+        root.innerHTML = '<div class="notice err" role="alert">Our training modules could not be loaded right now. Please refresh the page or try again later.</div>';
+        return;
+      }
+      const meta = (m) => [m.audience && `<strong>For:</strong> ${esc(m.audience)}`, m.length && `<strong>Length:</strong> ${esc(m.length)}`].filter(Boolean).join(" · ");
+      root.innerHTML = `
+        <div class="module-list">${mods.map((m) => `
+          <article class="card">
+            ${m.level ? `<span class="badge">${esc(m.level)}</span>` : ""}
+            <h3 style="margin-top:10px">${esc(m.title)}</h3>
+            <p style="flex:none">${esc(m.summary || "")}</p>
+            ${(m.covers || []).length ? `<p style="flex:none;margin-bottom:4px"><strong>What it covers</strong></p><ul class="covers">${m.covers.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+            ${meta(m) ? `<p class="muted" style="flex:none;font-size:.9rem">${meta(m)}</p>` : ""}
+            <div style="margin-top:auto"><a class="btn" href="invite.html?module=${encodeURIComponent(m.title)}">Invite us to teach this</a></div>
+          </article>`).join("") || '<p class="muted">Our training modules will be listed here soon.</p>'}
+        </div>
+        <div class="card mt">
+          <h3>Bring a LEAP training to your school, church, mosque or community</h3>
+          <p style="flex:none">Our Training Arm comes to you. Tell us about your group and the topics you need, and we'll plan a session together.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="invite.html">Invite LEAP Movement</a></div>
+        </div>`;
     }
-    const meta = (m) => [m.audience && `<strong>For:</strong> ${esc(m.audience)}`, m.length && `<strong>Length:</strong> ${esc(m.length)}`].filter(Boolean).join(" · ");
-    root.innerHTML = `
-      <div class="module-list">${mods.map((m) => `
-        <article class="card">
-          ${m.level ? `<span class="badge">${esc(m.level)}</span>` : ""}
-          <h3 style="margin-top:10px">${esc(m.title)}</h3>
-          <p style="flex:none">${esc(m.summary || "")}</p>
-          ${(m.covers || []).length ? `<p style="flex:none;margin-bottom:4px"><strong>What it covers</strong></p><ul class="covers">${m.covers.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
-          ${meta(m) ? `<p class="muted" style="flex:none;font-size:.9rem">${meta(m)}</p>` : ""}
-          <div style="margin-top:auto"><a class="btn" href="invite.html?module=${encodeURIComponent(m.title)}">Invite us to teach this</a></div>
-        </article>`).join("") || '<p class="muted">Our training modules will be listed here soon.</p>'}
-      </div>
-      <div class="card mt">
-        <h3>Bring a LEAP training to your school, church, mosque or community</h3>
-        <p style="flex:none">Our Training Arm comes to you. Tell us about your group and the topics you need, and we'll plan a session together.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="invite.html">Invite LEAP Movement</a></div>
-      </div>`;
+
+    renderModules();
   </script>
   <footer id="site-footer"></footer>
 </body>
